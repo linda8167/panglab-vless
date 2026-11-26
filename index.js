@@ -30,6 +30,9 @@ const UUID = (process.env.VLESS_UUID || '24b06b57-8f2e-4b1d-9c3a-7a5e1f0d2b44').
 const WS_PATH = process.env.WS_PATH || '/';
 const NODE_HOST = process.env.NODE_HOST || 'APP.layero.app';
 const NODE_NAME = process.env.NODE_NAME || `vless-${NODE_HOST}`;
+// Subscription/link endpoints are locked behind this token (?k=...).
+// Fail closed: when SUB_TOKEN is unset, /link and /flclash.yaml return 404.
+const SUB_TOKEN = process.env.SUB_TOKEN || '';
 
 const UUID_BYTES = Buffer.from(UUID.replace(/-/g, ''), 'hex');
 if (UUID_BYTES.length !== 16) {
@@ -232,10 +235,10 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && url.pathname === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(CAMO_PAGE);
-  } else if (req.method === 'GET' && url.pathname === '/link') {
+  } else if (req.method === 'GET' && url.pathname === '/link' && SUB_TOKEN && url.searchParams.get('k') === SUB_TOKEN) {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end(buildLink() + '\n');
-  } else if (req.method === 'GET' && url.pathname === '/flclash.yaml') {
+  } else if (req.method === 'GET' && url.pathname === '/flclash.yaml' && SUB_TOKEN && url.searchParams.get('k') === SUB_TOKEN) {
     res.writeHead(200, { 'Content-Type': 'text/yaml; charset=utf-8' });
     res.end(buildClashYaml());
   } else {

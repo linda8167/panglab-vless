@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.18.0"},"description":"Serverless-style VLESS over WebSocket app for Layero (Node.js)","engines":{"node":">=18"},"main":"index.js","name":"layero-vless","private":true,"scripts":{"start":"node index.js"},"version":"1.0.0"}
